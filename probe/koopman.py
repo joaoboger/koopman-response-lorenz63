@@ -65,6 +65,8 @@ def fit_probe(traj):
     G = np.real(gamma[1:].conj() @ (M @ (alpha[1:, None] * nu[1:, None] ** t)))
 
     coef = U @ np.diag(1.0 / np.sqrt(s)) @ W
+    # ResDMD (Colbrook and Townsend): res^2 = (v^H L v - 2 Re(nu^* v^H A v) + |nu|^2 v^H G v) / v^H G v,
+    # with L the Gram matrix of the dictionary one step ahead
     Y = psi[1:]
     L = Y.conj().T @ Y / len(Y)
     V, n = coef[:, :N_RES], nu[:N_RES]
