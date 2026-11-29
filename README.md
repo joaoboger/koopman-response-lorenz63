@@ -53,11 +53,11 @@ The reservoir computer places the oscillatory frequencies well but its second sl
 
 ## The verdict, rollout by rollout
 
-<p align="center"><img src="figures/verdict.png" width="80%" alt="Share of rollouts flagged on each test, per model"></p>
+<p align="center"><img src="figures/verdict.png" width="100%" alt="Share of rollouts passing each test, one line per model"></p>
 
-*Share of rollouts flagged on each test. The truth row is each test's false-alarm rate on 50 fresh realizations.*
+*Share of rollouts that pass each test, with 95% intervals. The truth line is 50 fresh realizations scored like a model, so it sits one false-alarm rate below 100%.*
 
-The tests disagree, and that is the result. SINDy passes everything at rates consistent with the truth: the probe certifies a correct model, not only rejects wrong ones. The reservoir computer looks right on the cheap tests and wrong on the slow modes. Of its 78 rollouts, 26 pass all four invariant-statistics checks and the $\chi(0)$ band. Of those 26, 20 fail the slow-mode test, against 3 of the 48 truths that pass the same checks. The neural ODE and SDE show the reverse: they fail the invariant statistics in over 90% of rollouts yet recover the slow modes in three of four. Checking that a simulator reproduces the dynamics behind its response therefore needs a mode-resolved test, and one unperturbed trajectory per model is enough to run it.
+The tests disagree, and that is the result. SINDy passes everything at rates consistent with the truth: the probe certifies a correct model, not only rejects wrong ones. Where two lines cross, two tests rank the models in opposite order. The reservoir computer passes $\chi(0)$ in 92% of rollouts and the slow modes in 24%. Of its 78 rollouts, 26 pass all four invariant-statistics checks and the $\chi(0)$ band. Of those 26, 20 fail the slow-mode test, against 3 of the 48 truths that pass the same checks. The neural ODE and SDE show the reverse: they fail the invariant statistics in over 90% of rollouts yet recover the slow modes in three of four. Checking that a simulator reproduces the dynamics behind its response therefore needs a mode-resolved test, and one unperturbed trajectory per model is enough to run it.
 
 ## Run it
 

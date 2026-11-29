@@ -133,25 +133,34 @@ def resonances():
     save(fig, "resonances")
 
 
+def wilson(share, n, z=1.96):
+    """95% Wilson interval of a binomial share."""
+    c = (share + z * z / (2 * n)) / (1 + z * z / n)
+    h = z * np.sqrt(share * (1 - share) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return c - h, c + h
+
+
 def verdict():
-    rungs = [("invariant", "invariant\nstatistics"), ("chi0", r"static" "\n" r"susceptibility $\chi(0)$"),
+    tests = [("invariant", "invariant\nstatistics"), ("chi0", r"static" "\n" r"susceptibility $\chi(0)$"),
              ("slow", "slow\nmodes"), ("oscillatory", "oscillatory\nmodes")]
     order = ["true"] + SURROGATES
-    Z = np.array([[M[k]["flag_rate"][r] for r, _ in rungs] for k in order])
-    fig, ax = plt.subplots(figsize=(9.5, 6.2))
-    ax.imshow(Z, cmap="inferno_r", vmin=0, vmax=1.25, aspect="auto")
-    for i in range(Z.shape[0]):
-        for j in range(Z.shape[1]):
-            ax.text(j, i, rf"{pct(Z[i, j])}\%", ha="center", va="center", fontsize=16,
-                    color="white" if Z[i, j] > 0.55 else "#1a1a1a")
-    ax.axhline(0.5, color="white", lw=4)
-    ax.set_xticks(range(len(rungs)), [lab for _, lab in rungs])
-    ax.xaxis.tick_top()
-    ax.set_yticks(range(len(order)), [M[k]["label"] + rf" \small{{($n={M[k]['n']}$)}}" for k in order])
-    ax.tick_params(length=0)
-    for s in ax.spines.values():
-        s.set_visible(False)
-    ax.set_xlabel(r"share of rollouts flagged on each test (truth row: false-alarm rate)", labelpad=10)
+    x = np.arange(len(tests))
+    fig, ax = plt.subplots(figsize=(11, 6))
+    for i, k in enumerate(order):
+        c, ls, mk = STYLE[k]["c"], STYLE[k]["ls"], STYLE[k]["mk"]
+        n = M[k]["n"]
+        p = np.array([1 - M[k]["flag_rate"][t] for t, _ in tests])
+        lo, hi = wilson(p, n)
+        xs = x + (i - 3) * 0.045  # side by side, so intervals do not overlap
+        ax.errorbar(xs, p, yerr=[p - lo, hi - p], color=c, ls=ls, marker=mk, ms=9, mfc="white", mew=1.8, capsize=0,
+                    elinewidth=1.1, lw=3 if k == "true" else 1.8, zorder=3 if k == "true" else 2,
+                    label=rf"{M[k]['label']} \small{{($n={n}$)}}")
+    ax.set_xticks(x, [lab for _, lab in tests])
+    ax.tick_params(axis="x", length=0, pad=8)
+    ax.set(xlim=(-0.35, len(tests) - 0.65), ylim=(-0.03, 1.03), ylabel="share of rollouts passing",
+           yticks=[0, 0.25, 0.5, 0.75, 1], yticklabels=["0", r"25\%", r"50\%", r"75\%", r"100\%"])
+    ax.grid(axis="y", color="#e6e6e6", lw=0.8, zorder=0)
+    ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), handlelength=2.6)
     save(fig, "verdict")
 
 
