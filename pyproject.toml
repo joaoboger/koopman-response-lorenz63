@@ -8,8 +8,8 @@ dependencies = [
     "scipy>=1.11",
     "numba>=0.59",
     "matplotlib>=3.8",
-    "pysindy>=1.7",
-    "KoopmanismResponse @ git+https://github.com/joaoboger/KoopmanismResponse.git",
+    "pysindy>=2.0",
+    "KoopmanismResponse @ git+https://github.com/joaoboger/KoopmanismResponse.git@fdab80a299f8fc03c49804d2a52ac259c67a8667",
 ]
 
 [project.optional-dependencies]
@@ -21,3 +21,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["probe"]
+
+[tool.pytest.ini_options]
+addopts = "-m 'not slow'"

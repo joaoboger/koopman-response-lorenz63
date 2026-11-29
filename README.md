@@ -73,7 +73,7 @@ This installs the probe and its dependencies, including [KoopmanismResponse](htt
 
 - `notebooks/probe_in_five_minutes.ipynb` simulates the truth, runs the probe, fits SINDy and runs the probe on it.
 - `python figures/make_figures.py` draws every figure on this page from `data/`. It needs a LaTeX installation.
-- `pytest` runs the tests. `pytest -m slow` also checks that the probe reproduces the paper's numbers for one true realization.
+- `pytest` runs a fast test on the Ornstein–Uhlenbeck process, where every answer is known in closed form. `pytest -m slow` (about 10 minutes, 4 GB of memory) checks that the probe reproduces the paper's records for a true realization and a SINDy rollout: $\chi(0)$, the leading eigenvalues, the mode overlaps and the pass thresholds, to a relative $10^{-8}$.
 
 The paper's full pipeline (over 400 surrogate rollouts and the scoring) ran on a GPU workstation. Its trajectories are not included. `data/summary.json` holds every number the figures use, built from the paper's per-rollout records by `scripts/build_summary.py`.
 
