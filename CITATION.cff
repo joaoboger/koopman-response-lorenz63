@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "A Response Theory Probe for Learned Stochastic AI Simulators, Tested on Lorenz-63"
+authors:
+  - family-names: Böger
+    given-names: João
+    orcid: "https://orcid.org/0000-0002-2242-5056"
+  - family-names: Driscoll
+    given-names: Simon
+  - family-names: Zagli
+    given-names: Niccolò
+  - family-names: Lucarini
+    given-names: Valerio
+  - family-names: Camara Pereira
+    given-names: Francisco
+preferred-citation:
+  type: conference-paper
+  title: "A Response Theory Probe for Learned Stochastic AI Simulators, Tested on Lorenz-63"
+  authors:
+    - family-names: Böger
+      given-names: João
+    - family-names: Driscoll
+      given-names: Simon
+    - family-names: Zagli
+      given-names: Niccolò
+    - family-names: Lucarini
+      given-names: Valerio
+    - family-names: Camara Pereira
+      given-names: Francisco
+  collection-title: "NeurIPS 2026 Workshop on AI for Stochastic Dynamics"
+  year: 2026
+  identifiers:
+    - type: other
+      value: "arXiv:2610.06798"
+  url: "https://arxiv.org/abs/2610.06798"
