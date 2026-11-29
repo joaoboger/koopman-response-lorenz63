@@ -14,19 +14,19 @@ Learned simulators of chaotic and stochastic systems are judged on forecast skil
 
 *Where one rollout of each model spends its time, in the $x$–$z$ plane (log density, the truth's colour scale).*
 
-The system is the Itô SDE $dx = F(x)\,dt + \varsigma\,dW$ with the Lorenz-63 drift ($\sigma=10$, $\rho=28$, $\beta=8/3$) and noise $\varsigma = 2$. The simulators are SINDy, a multilayer perceptron fitted to the drift (MLP-drift) or to the next state (MLP-flow), a reservoir computer, a neural ODE and a neural SDE. All are trained on segments of the same true trajectory. Four of the six reproduce the butterfly. The question is whether they also respond like it.
+The system is the Itô SDE $dx = F(x)dt + \varsigma dW$ with the Lorenz-63 drift ($\sigma=10$, $\rho=28$, $\beta=8/3$) and noise $\varsigma = 2$. The simulators are SINDy, a multilayer perceptron fitted to the drift (MLP-drift) or to the next state (MLP-flow), a reservoir computer, a neural ODE and a neural SDE. All are trained on segments of the same true trajectory. Four of the six reproduce the butterfly. The question is whether they also respond like it.
 
 ## The probe
 
 We force the $x$ equation with a small constant $\varepsilon$ and watch $\langle x \rangle$. Linear response theory gives the shift through the Green's function $G_x$, and a Koopman eigen-expansion gives $G_x$ from unperturbed data:
 
-$$
+```math
 \delta\langle x\rangle(t) = \varepsilon \int_0^t G_x(s)\,ds,
 \qquad
 G_x(t) = \sum_k c_k\, e^{\lambda_k t},
 \qquad
 \chi(0) = \int_0^\infty G_x(t)\,dt .
-$$
+```
 
 The $\lambda_k$ are the stochastic Ruelle–Pollicott resonances. We estimate them, their eigenfunctions and the weights $c_k$ with extended dynamic mode decomposition (EDMD) on one trajectory of $10^4$ time units, sampled at $\tau = 0.1$, with a Fourier dictionary of $9^3 = 729$ functions. Every simulator goes through the same estimator, and each rollout gets four tests:
 
