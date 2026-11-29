@@ -20,6 +20,12 @@ def record(name):
     return json.loads((ROOT / "tests" / "records" / f"{name}.json").read_text())
 
 
+def upper(z):
+    # conjugate partners have equal |nu| and equal residuals, so rounding decides which one comes first
+    # (and which one falls past the last recorded index): compare on the upper half plane
+    return z.real + 1j * abs(z.imag)
+
+
 def sha256(a):
     return hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
 
@@ -39,13 +45,12 @@ def check(probe, overlaps, rec):
     inst, mm = rec["instrument"], rec["mode_matching"]
     expected = [m["overlap"] for m in mm["per_mode"]] + [m["overlap"] for m in mm["merged"]]
     lead = inst["leading_modes"]
-    lam = np.array([m["re"] + 1j * m["im"] for m in lead])
-    # conjugate partners have equal |nu|, so rounding sets their order: match each recorded mode to the nearest
-    i = np.array([np.argmin(abs(probe.lam[:len(lam)] - l)) for l in lam])
+    lam = upper(np.array([m["re"] + 1j * m["im"] for m in lead]))
+    i = np.array([np.argmin(abs(upper(probe.lam[:len(lam)]) - l)) for l in lam])
     print(f"\n{rec['model']} k={rec['k']}: reproduced / record")
     print(f"  chi(0)   {probe.chi0:.15f} / {inst['chi0_closed_form']:.15f}")
     print(f"  G_x(0)   {probe.G[0]:.15f} / {inst['G_x0']:.15f}")
-    for l, r, li, ri in zip(lam, [m["residual"] for m in lead], probe.lam[i], probe.residuals[i]):
+    for l, r, li, ri in zip(lam, [m["residual"] for m in lead], upper(probe.lam[i]), probe.residuals[i]):
         print(f"  lambda   {li.real:+.12f}{li.imag:+.12f}i / {l.real:+.12f}{l.imag:+.12f}i   residual {ri:.12f} / {r:.12f}")
     print("  overlaps", np.array2string(overlaps, precision=12), "/", np.array2string(np.array(expected), precision=12))
 
@@ -53,7 +58,7 @@ def check(probe, overlaps, rec):
     np.testing.assert_allclose(probe.chi0, inst["chi0_closed_form"], rtol=RTOL)
     np.testing.assert_allclose(TAU * probe.G.sum(), inst["chi0_truncated_sum"], rtol=RTOL)
     np.testing.assert_allclose(probe.G[0], inst["G_x0"], rtol=RTOL)
-    assert np.all(abs(probe.lam[i] - lam) <= RTOL * abs(lam))
+    assert np.all(abs(upper(probe.lam[i]) - lam) <= RTOL * abs(lam))
     np.testing.assert_allclose(probe.residuals[i], [m["residual"] for m in lead], rtol=RTOL)
     np.testing.assert_allclose(overlaps, expected, rtol=RTOL)
 
