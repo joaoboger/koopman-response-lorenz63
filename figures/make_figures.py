@@ -33,6 +33,10 @@ S = json.loads((DATA / "summary.json").read_text())
 M = S["models"]
 
 
+def pct(share):
+    return int(100 * share + 0.5)  # half up, as in the paper (74/80 is 93%)
+
+
 def save(fig, name):
     for ext in ("png", "pdf"):
         fig.savefig(HERE / f"{name}.{ext}")
@@ -89,7 +93,7 @@ def response():
                       lw=1.0, alpha=0.8, clip_on=False)
         b.plot([np.median(c0)] * 2, [i - 0.34, i + 0.34], color=st["c"], lw=3, solid_capstyle="butt")
         out = np.mean((c0 < band["lo"]) | (c0 > band["hi"]))
-        b.text(1.04, i, rf"{100 * out:.0f}\%", transform=right, va="center", fontsize=14, color="#444")
+        b.text(1.04, i, rf"{pct(out)}\%", transform=right, va="center", fontsize=14, color="#444")
     b.text(1.04, -0.9, "outside\nband", transform=right, va="center", fontsize=12, color="#666", linespacing=1.0)
     b.set_yticks(range(len(order)), [M[k]["label"] for k in order])
     b.set(ylim=(len(order) - 0.5, -1.3), xlim=(lo, hi), xticks=[0, 0.25, 0.5, 0.75, 1], xticklabels=["0", "0.25", "0.5", "0.75", "1"], xlabel=r"static susceptibility $\chi(0)$")
@@ -138,7 +142,7 @@ def verdict():
     ax.imshow(Z, cmap="inferno_r", vmin=0, vmax=1.25, aspect="auto")
     for i in range(Z.shape[0]):
         for j in range(Z.shape[1]):
-            ax.text(j, i, rf"{100 * Z[i, j]:.0f}\%", ha="center", va="center", fontsize=16,
+            ax.text(j, i, rf"{pct(Z[i, j])}\%", ha="center", va="center", fontsize=16,
                     color="white" if Z[i, j] > 0.55 else "#1a1a1a")
     ax.axhline(0.5, color="white", lw=4)
     ax.set_xticks(range(len(rungs)), [lab for _, lab in rungs])
@@ -151,8 +155,32 @@ def verdict():
     save(fig, "verdict")
 
 
+def spin():
+    from matplotlib.animation import FuncAnimation, PillowWriter
+    from mpl_toolkits.mplot3d.art3d import Line3DCollection
+
+    x = np.load(DATA / "showcase_trajectories.npz")["true_fine"][:4001]  # dt = 0.01, smooth enough to draw as a line
+    v = np.linalg.norm(np.diff(x, axis=0), axis=1)
+    bg = "#0b0d17"
+    with plt.rc_context({"text.usetex": False}):
+        fig = plt.figure(figsize=(5, 5), facecolor=bg)
+        ax = fig.add_axes([0, 0, 1, 1], projection="3d", facecolor=bg)
+        lines = Line3DCollection(np.stack([x[:-1], x[1:]], axis=1), cmap="inferno", lw=0.9, alpha=0.95)
+        lines.set_array(v)
+        lines.set_clim(*np.percentile(v, [2, 98]))
+        ax.add_collection(lines)
+        ax.set(xlim=(x[:, 0].min(), x[:, 0].max()), ylim=(x[:, 1].min(), x[:, 1].max()), zlim=(x[:, 2].min(), x[:, 2].max()))
+        ax.set_box_aspect((1, 1, 1.05), zoom=1.2)
+        ax.set_axis_off()
+        anim = FuncAnimation(fig, lambda k: ax.view_init(elev=16, azim=-60 + 4 * k), frames=90)
+        anim.save(HERE / "lorenz63.gif", writer=PillowWriter(fps=18), dpi=90, savefig_kwargs=dict(facecolor=bg))
+    plt.close(fig)
+    print("figures/lorenz63.gif")
+
+
 if __name__ == "__main__":
     attractors()
     response()
     resonances()
     verdict()
+    spin()
